@@ -1,0 +1,97 @@
+#mainNav {
+    position: relative;
+    background: #fff;
+}
+
+#mainNav .navbar-brand,
+#mainNav .navbar-nav > li.nav-item > a.nav-link {
+    color: #333;
+}
+
+@media (max-width: 991.98px) {
+    #mainNav .navbar-nav {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    #mainNav .navbar-nav > li.nav-item > a.nav-link {
+        padding-top: 0.2rem !important;
+        padding-bottom: 0.2rem !important;
+    }
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: #faf19f;
+    color: #333;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif, sans-serif;
+    text-align: center;
+}
+
+header {
+    padding: 48px 20px;
+}
+
+header h2 {
+    font-size: 1rem;
+    font-weight: normal;
+}
+
+ul {
+    display: table;
+    margin: 0 auto;
+    text-align: left;
+    font-weight: bold;
+}
+
+.animal-list > ul > li {
+    margin-bottom: 48px;
+}
+
+.animal-photo {
+    display: block;
+    width: min(100%, 320px);
+    height: auto;
+    margin-top: 12px;
+}
+
+.chinchilla-video {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 16 / 9;
+    margin-top: 16px;
+}
+
+.chinchilla-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.animal-caption {
+    margin: 6px 0 16px;
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+.chinchilla-facts li,
+.fun-facts li {
+    margin-bottom: 0.5rem;
+}
+
+.fun-facts {
+    margin-top: 0;
+    padding-left: 1.5rem;
+}
+
+.tableau-section {
+    width: min(100%, 1000px);
+    margin: 48px auto;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+}

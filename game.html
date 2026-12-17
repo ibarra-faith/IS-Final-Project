@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku Challenge</title>
+  <style>
+    :root { color-scheme: light; --ink: #253047; --blue: #375a9e; --line: #b7c1d1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 0 14px 24px; background: linear-gradient(135deg, #edf3fc, #f8f5ef); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    .navbar { min-height: 64px; max-width: 900px; margin: 0 auto 24px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 0 0 12px 12px; box-shadow: 0 4px 18px #243b5b12; }
+    .navbar-brand { color: var(--ink); font-weight: 750; text-decoration: none; }
+    .navbar-toggler { display: none; padding: 8px 12px; background: #fff; color: var(--ink); border: 1px solid #d5dbe5; font-size: .9rem; }
+    .navbar-links { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .navbar-links a { display: block; padding: 8px 12px; color: var(--ink); text-decoration: none; border-radius: 6px; }
+    .navbar-links a:hover { background: #f1f4f8; }
+    main { width: min(100%, 540px); padding: clamp(20px, 5vw, 36px); background: white; border-radius: 18px; box-shadow: 0 14px 45px #243b5b1a; }
+    .game-wrap { display: flex; justify-content: center; }
+    h1 { margin: 0 0 4px; text-align: center; font-size: clamp(1.8rem, 6vw, 2.5rem); }
+    .intro { margin: 0 0 22px; text-align: center; color: #58657a; }
+    .board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); width: min(100%, 440px); aspect-ratio: 1; margin: 0 auto 20px; border: 2px solid var(--ink); }
+    .cell { display: grid; place-items: center; min-width: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--blue); text-align: center; font: 600 clamp(1rem, 4vw, 1.45rem) system-ui, sans-serif; }
+    .cell:focus { z-index: 1; outline: 3px solid #87a8e5; outline-offset: -3px; background: #f0f5ff; }
+    .cell.given { color: var(--ink); background: #f1f4f8; font-weight: 750; }
+    .cell:nth-child(3n) { border-right: 2px solid var(--ink); }
+    .cell:nth-child(9n) { border-right: 0; }
+    .cell:nth-child(n+19):nth-child(-n+27), .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--ink); }
+    .cell:nth-child(n+73) { border-bottom: 0; }
+    .cell.invalid { background: #ffebeb; color: #a21f2d; }
+    .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 8px; padding: 11px 18px; background: var(--blue); color: white; font: 650 1rem system-ui, sans-serif; cursor: pointer; }
+    button:hover { background: #29477f; }
+    button.secondary { background: #e8edf5; color: var(--ink); }
+    button.secondary:hover { background: #dce4f0; }
+    #message { min-height: 1.6em; margin: 14px 0 0; text-align: center; font-weight: 650; }
+    #message.success { color: #247443; }
+    #message.error { color: #a21f2d; }
+    .hint { margin: 12px 0 0; text-align: center; color: #68758a; font-size: .88rem; }
+    .game-settings { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin: 0 0 16px; }
+    .game-settings label { font-weight: 650; }
+    #difficulty { margin-left: 6px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; font: inherit; }
+    .record { margin: 0; color: #58657a; font-size: .9rem; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 18px; background: #17203399; }
+    .modal-backdrop[hidden] { display: none; }
+    .game-modal { width: min(100%, 420px); max-height: min(90vh, 700px); overflow-y: auto; padding: 28px; border-radius: 18px; background: #fff; box-shadow: 0 18px 55px #101a2b55; text-align: center; }
+    .modal-icon { margin: 0 0 8px; font-size: 3.5rem; line-height: 1.15; }
+    .game-modal h2 { margin: 0 0 12px; font-size: 1.6rem; }
+    .game-modal p { color: #58657a; }
+    .game-modal ul { padding-left: 22px; text-align: left; color: #58657a; }
+    .game-modal button { margin-top: 8px; }
+    @media (max-width: 600px) {
+      .navbar { position: relative; flex-wrap: wrap; }
+      .navbar-toggler { display: block; }
+      .navbar-links { display: none; flex-basis: 100%; flex-direction: column; padding-top: 8px; }
+      .navbar-links.open { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="navbar-brand" href="index.html">Faith Ibarra</a>
+    <button class="navbar-toggler" type="button" aria-controls="navbarLinks" aria-expanded="false">Menu</button>
+    <ul class="navbar-links" id="navbarLinks">
+      <li><a href="index.html">Main Page</a></li>
+      <li><a href="fromscratch.html">Favorite animals</a></li>
+    </ul>
+  </nav>
+  <div class="game-wrap">
+  <main>
+    <h1>Sudoku Challenge</h1>
+    <p class="intro">Fill in every empty square with a number from 1 to 9.</p>
+    <div class="game-settings">
+      <label for="difficulty">Difficulty
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+      <p class="record">Time: <span id="timer">00:00</span></p>
+      <p class="record">Best: <span id="best-time">--:--</span></p>
+    </div>
+    <div id="board" class="board" role="group" aria-label="Sudoku puzzle"></div>
+    <div class="actions">
+      <button id="check" type="button">Check answers</button>
+      <button id="clear" class="secondary" type="button">Clear entries</button>
+    </div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <p class="hint">Each row, column, and 3 × 3 box must contain 1–9 once.</p>
+  </main>
+  </div>
+  <div class="modal-backdrop" id="welcome-modal" role="presentation">
+    <section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <p class="modal-icon" aria-hidden="true">🧩</p>
+      <h2 id="welcome-title">Welcome to Sudoku!</h2>
+      <p>Fill every empty square with a number from 1 to 9.</p>
+      <ul>
+        <li>Each row must contain every number from 1 to 9 once.</li>
+        <li>Each column must contain every number from 1 to 9 once.</li>
+        <li>Each 3 x 3 box must contain every number from 1 to 9 once.</li>
+      </ul>
+      <p>After starting, choose a difficulty and enter your answers. Select Check answers when you are done. Your timer starts with your first entry.</p>
+      <button id="start-game" type="button">Start playing</button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="win-modal" role="presentation" hidden>
+    <section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <p class="modal-icon" aria-hidden="true">🎉</p>
+      <h2 id="win-title">Puzzle solved!</h2>
+      <p id="win-message">Great job!</p>
+      <button id="next-puzzle" type="button">Play another</button>
+    </section>
+  </div>
+  <script>
+    const board = document.querySelector("#board");
+    const message = document.querySelector("#message");
+    const difficultySelect = document.querySelector("#difficulty");
+    const timerDisplay = document.querySelector("#timer");
+    const bestTimeDisplay = document.querySelector("#best-time");
+    const welcomeModal = document.querySelector("#welcome-modal");
+    const winModal = document.querySelector("#win-modal");
+    const winMessage = document.querySelector("#win-message");
+    let inputs = [];
+    let solution = [];
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+
+    const blanksByDifficulty = { easy: 35, medium: 45, hard: 54 };
+    const shuffled = values => [...values].sort(() => Math.random() - 0.5);
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
+      const remainingSeconds = (seconds % 60).toString().padStart(2, "0");
+      return `${minutes}:${remainingSeconds}`;
+    }
+
+    function getBestTime() {
+      try {
+        const storedValue = localStorage.getItem(`sudoku-best-${difficultySelect.value}`);
+        if (storedValue === null) return null;
+        const saved = Number(storedValue);
+        return Number.isFinite(saved) && saved >= 0 ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function updateBestTime() {
+      const bestTime = getBestTime();
+      bestTimeDisplay.textContent = bestTime === null ? "--:--" : formatTime(bestTime);
+      return bestTime;
+    }
+
+    function stopTimer() {
+      if (timerInterval !== null) {
+        window.clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      stopTimer();
+      elapsedSeconds = 0;
+      timerDisplay.textContent = formatTime(elapsedSeconds);
+      updateBestTime();
+    }
+
+    function startTimer() {
+      if (timerInterval !== null) return;
+      timerInterval = window.setInterval(() => {
+        elapsedSeconds += 1;
+        timerDisplay.textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+
+    function generatePuzzle() {
+      const digitMap = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const bands = shuffled([0, 1, 2]);
+      const rows = bands.flatMap(band => shuffled([0, 1, 2]).map(row => band * 3 + row));
+      const stacks = shuffled([0, 1, 2]);
+      const columns = stacks.flatMap(stack => shuffled([0, 1, 2]).map(col => stack * 3 + col));
+      const answer = rows.map(row => columns.map(col => digitMap[(row * 3 + Math.floor(row / 3) + col) % 9].toString()).join(""));
+      const puzzle = answer.map(row => [...row]);
+      const positions = shuffled(Array.from({ length: 81 }, (_, i) => i));
+      positions.slice(0, blanksByDifficulty[difficultySelect.value]).forEach(position => {
+        puzzle[Math.floor(position / 9)][position % 9] = "0";
+      });
+      return { puzzle: puzzle.map(row => row.join("")), solution: answer };
+    }
+
+    function renderPuzzle() {
+      const generated = generatePuzzle();
+      inputs = [];
+      board.replaceChildren();
+      generated.puzzle.forEach((row, r) => [...row].forEach((value, c) => {
+        const cell = document.createElement(value === "0" ? "input" : "div");
+        cell.className = "cell" + (value === "0" ? "" : " given");
+        cell.dataset.row = r;
+        cell.dataset.col = c;
+        if (value === "0") {
+          cell.type = "text";
+          cell.inputMode = "numeric";
+          cell.maxLength = 1;
+          cell.autocomplete = "off";
+          cell.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}`);
+          cell.addEventListener("input", () => {
+            cell.value = cell.value.replace(/[^1-9]/g, "").slice(-1);
+            cell.classList.remove("invalid");
+            message.textContent = "";
+            message.className = "";
+            if (cell.value) startTimer();
+          });
+          inputs.push(cell);
+        } else {
+          cell.textContent = value;
+          cell.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}: ${value}`);
+        }
+        board.appendChild(cell);
+      }));
+      return generated.solution;
+    }
+
+    function startNewPuzzle() {
+      solution = renderPuzzle();
+      message.textContent = "";
+      message.className = "";
+      resetTimer();
+    }
+
+    solution = renderPuzzle();
+    updateBestTime();
+
+    document.querySelector("#start-game").addEventListener("click", () => {
+      welcomeModal.hidden = true;
+      inputs[0].focus();
+    });
+
+    difficultySelect.addEventListener("change", () => {
+      winModal.hidden = true;
+      startNewPuzzle();
+      if (welcomeModal.hidden) inputs[0].focus();
+    });
+
+    document.querySelector("#check").addEventListener("click", () => {
+      const empty = inputs.filter(input => !input.value);
+      if (empty.length) {
+        message.textContent = `There ${empty.length === 1 ? "is" : "are"} ${empty.length} empty ${empty.length === 1 ? "square" : "squares"}. Fill them in first.`;
+        message.className = "error";
+        empty[0].focus();
+        return;
+      }
+
+      let correct = true;
+      inputs.forEach(input => {
+        const row = Number(input.dataset.row);
+        const col = Number(input.dataset.col);
+        const matches = input.value === solution[row][col];
+        input.classList.toggle("invalid", !matches);
+        if (!matches) correct = false;
+      });
+
+      if (!correct) {
+        message.textContent = "Some numbers are incorrect. Check the highlighted squares and try again.";
+        message.className = "error";
+        return;
+      }
+
+      stopTimer();
+      const previousBest = getBestTime();
+      const isNewBest = previousBest === null || elapsedSeconds < previousBest;
+      if (isNewBest) {
+        try {
+          localStorage.setItem(`sudoku-best-${difficultySelect.value}`, String(elapsedSeconds));
+        } catch {
+          // The current solve still works if the browser blocks local storage.
+        }
+      }
+      updateBestTime();
+      winMessage.textContent = `You solved the ${difficultySelect.value} puzzle in ${formatTime(elapsedSeconds)}${isNewBest ? " — a new best time!" : "!"}`;
+      winModal.hidden = false;
+      document.querySelector("#next-puzzle").focus();
+    });
+
+    document.querySelector("#clear").addEventListener("click", () => {
+      inputs.forEach(input => { input.value = ""; input.classList.remove("invalid"); });
+      message.textContent = "";
+      message.className = "";
+      inputs[0].focus();
+    });
+
+    document.querySelector("#next-puzzle").addEventListener("click", () => {
+      winModal.hidden = true;
+      startNewPuzzle();
+      inputs[0].focus();
+    });
+
+    const menuButton = document.querySelector(".navbar-toggler");
+    const menuLinks = document.querySelector("#navbarLinks");
+    menuButton.addEventListener("click", () => {
+      const isOpen = menuLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", isOpen);
+    });
+  </script>
+</body>
+</html>
